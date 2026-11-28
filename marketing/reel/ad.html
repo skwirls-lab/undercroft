@@ -1,0 +1,425 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    --bg: #0d0906; --ink: #f1ebdf; --muted: #a79b89;
+    --gold: #e3b458; --gold-hi: #f6d48a; --gold-lo: #b9862e;
+    --w: #f5efd8; --u: #2f7bc4; --b: #3b3540; --r: #d34a3a; --g: #3f9358;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Geist", "Inter", sans-serif; color: var(--ink);
+    background:
+      radial-gradient(90% 46% at 50% 0%, #33240f 0%, rgba(51,36,15,0) 70%),
+      radial-gradient(120% 70% at 50% 108%, #24180b 0%, rgba(36,24,11,0) 60%),
+      linear-gradient(180deg, #120c07 0%, #0b0705 100%); }
+  .abs { position: absolute; will-change: transform, opacity; }
+  #glow { left: 140px; top: 760px; width: 800px; height: 900px; border-radius: 50%; background: radial-gradient(closest-side, rgba(227,180,88,.20), rgba(227,180,88,0)); filter: blur(20px); }
+  .ember { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 12px 2px rgba(246,212,138,.55); }
+
+  /* brand lockup */
+  #lockup { left: 0; top: 268px; width: 1080px; display: flex; align-items: center; justify-content: center; gap: 16px; }
+  #lockup .name { font-family: "Spectral", serif; font-weight: 700; font-size: 46px; letter-spacing: .01em;
+    background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* captions */
+  .cap { left: 54px; top: 352px; width: 972px; height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .eyebrow { font-weight: 600; font-size: 29px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+  .eyebrow i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px currentColor; }
+  .line { position: relative; font-family: "Spectral", serif; font-weight: 800; line-height: 1.04; white-space: nowrap; letter-spacing: -.012em; text-shadow: 0 4px 0 rgba(0,0,0,.55), 0 10px 34px rgba(0,0,0,.75); }
+  .word { display: inline-block; will-change: transform, opacity; transform-origin: 50% 80%; margin: 0 .11em; }
+  .gold .word, .word.gold { background: linear-gradient(180deg, #ffe4a3 0%, var(--gold) 52%, #c08a2c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(227,180,88,.45)); }
+  .strike { position: absolute; left: -3%; top: 54%; width: 106%; height: 12px; border-radius: 8px; background: linear-gradient(90deg, #ff7a66, var(--r)); transform-origin: 0 50%; box-shadow: 0 0 22px rgba(211,74,58,.7); }
+
+  /* footage panel */
+  #panel { left: 60px; top: 776px; width: 960px; height: 1030px; border-radius: 50px; overflow: hidden; background: #0f0a07;
+    box-shadow: 0 0 0 2px rgba(227,180,88,.55), 0 0 0 12px rgba(18,12,7,.9), 0 0 0 13px rgba(227,180,88,.22), 0 50px 140px rgba(0,0,0,.85), 0 0 120px rgba(227,180,88,.16); }
+  #shots { position: absolute; inset: 0; z-index: 0; }
+  #panel img { position: absolute; left: 0; top: 0; display: block; max-width: none; will-change: transform, opacity; transform-origin: 0 0; }
+  #chrome { z-index: 5; } #tapdot { z-index: 6; } #tap { z-index: 7; }
+  #gloss { z-index: 8; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 16%), linear-gradient(0deg, rgba(8,5,3,.55), rgba(8,5,3,0) 20%); pointer-events: none; }
+  #chrome { left: 0; top: 0; width: 960px; height: 104px; background: linear-gradient(180deg, #1c140c, #14100a); border-bottom: 1px solid rgba(227,180,88,.25); display: flex; align-items: center; padding: 0 30px; gap: 20px; }
+  #chrome .dots { display: flex; gap: 10px; } #chrome .dots b { width: 16px; height: 16px; border-radius: 50%; background: #3a2e20; display: block; }
+  #chrome .url { flex: 1; height: 62px; border-radius: 31px; background: #0b0806; border: 1px solid rgba(227,180,88,.35); display: flex; align-items: center; padding: 0 26px; gap: 14px; font-size: 32px; font-weight: 500; color: var(--ink); letter-spacing: .01em; }
+  #chrome .lock { width: 22px; height: 18px; border-radius: 4px; background: var(--gold); position: relative; top: 3px; }
+  #chrome .lock::before { content: ""; position: absolute; left: 4px; top: -11px; width: 14px; height: 14px; border: 3px solid var(--gold); border-bottom: 0; border-radius: 8px 8px 0 0; }
+  #chrome .caret { width: 3px; height: 34px; background: var(--gold); }
+  #tap, #tapdot { width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; left: 0; top: 0; }
+  #tap { border: 7px solid var(--gold-hi); box-shadow: 0 0 30px rgba(246,212,138,.9), inset 0 0 22px rgba(246,212,138,.5); }
+  #tapdot { width: 76px; height: 76px; margin: -38px 0 0 -38px; background: rgba(246,212,138,.55); border: 3px solid rgba(255,255,255,.75); box-shadow: 0 0 26px rgba(246,212,138,.8); }
+
+  /* devices */
+  .dev { overflow: hidden; background: #0f0a07; }
+  .dev img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  #laptop { left: 110px; top: 800px; width: 860px; }
+  #laptop .scr { width: 860px; height: 538px; border-radius: 22px 22px 0 0; border: 14px solid #1a130c; box-shadow: 0 0 0 2px rgba(227,180,88,.45), 0 40px 100px rgba(0,0,0,.8); }
+  #laptop .base { width: 980px; margin-left: -60px; height: 26px; border-radius: 0 0 26px 26px; background: linear-gradient(180deg, #2a1f13, #130d08); box-shadow: 0 0 0 2px rgba(227,180,88,.3), 0 30px 60px rgba(0,0,0,.7); }
+  #tablet { left: 70px; top: 1150px; width: 420px; height: 604px; border-radius: 34px; border: 13px solid #1a130c; box-shadow: 0 0 0 2px rgba(227,180,88,.5), 0 40px 110px rgba(0,0,0,.85); }
+  #phone { left: 716px; top: 1206px; width: 262px; height: 566px; border-radius: 40px; border: 11px solid #1a130c; box-shadow: 0 0 0 2px rgba(227,180,88,.6), 0 40px 110px rgba(0,0,0,.85); }
+
+  /* end card */
+  #cta { left: 0; top: 0; width: 1080px; height: 1920px; }
+  #cta .mark { left: 320px; top: 372px; width: 440px; }
+  #cta .title { left: 0; top: 650px; width: 1080px; text-align: center; font-family: "Spectral", serif; font-weight: 800; font-size: 168px; line-height: 1; letter-spacing: -.01em;
+    background: linear-gradient(180deg, #ffe4a3 0%, var(--gold) 50%, #b9862e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 0 rgba(0,0,0,.6)) drop-shadow(0 0 44px rgba(227,180,88,.4)); }
+  #cta .tag { left: 0; top: 846px; width: 1080px; text-align: center; font-family: "Spectral", serif; font-weight: 600; font-size: 56px; color: var(--ink); text-shadow: 0 4px 24px rgba(0,0,0,.8); }
+  #cta .chips { left: 0; top: 952px; width: 1080px; display: flex; justify-content: center; gap: 18px; }
+  #cta .chip { padding: 14px 28px; border-radius: 40px; border: 2px solid rgba(227,180,88,.55); background: rgba(227,180,88,.10); font-weight: 600; font-size: 34px; color: var(--gold-hi); white-space: nowrap; }
+  #cta .url { left: 150px; top: 1058px; width: 780px; height: 112px; border-radius: 56px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 52px; letter-spacing: .005em; color: #1a1206;
+    background: linear-gradient(180deg, #ffe09a, var(--gold) 55%, #c9952f); box-shadow: 0 0 0 2px rgba(255,255,255,.25) inset, 0 18px 60px rgba(227,180,88,.45), 0 0 90px rgba(227,180,88,.35); }
+  #cta .fan { left: 540px; top: 1590px; width: 0; height: 0; }
+  #cta .fan img { position: absolute; left: -135px; top: -190px; width: 270px; height: 377px; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(227,180,88,.35); transform-origin: 50% 160%; will-change: transform, opacity; }
+  #cta .legal { left: 110px; top: 1196px; width: 860px; text-align: center; font-size: 19px; line-height: 1.35; color: rgba(167,155,137,.8); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow" class="abs"></div>
+  <div id="embers"></div>
+  <div id="lockup" class="abs"><span id="lockmark"></span><span class="name">Undercroft</span></div>
+  <div id="caps"></div>
+
+  <div id="panel" class="abs">
+    <div id="shots"></div>
+    <div id="chrome" class="abs"><span class="dots"><b></b><b></b><b></b></span><span class="url"><span class="lock"></span><span id="urltext"></span><span class="caret" id="caret"></span></span></div>
+    <div id="tapdot" class="abs"></div>
+    <div id="tap" class="abs"></div>
+    <div id="gloss" class="abs"></div>
+  </div>
+
+  <div id="laptop" class="abs"><div class="scr dev"><img src="src/board-me-d.png"></div><div class="base"></div></div>
+  <div id="tablet" class="abs dev"><img src="src/board-me-t.png"></div>
+  <div id="phone" class="abs dev"><img src="src/board-me-p.png"></div>
+
+  <div id="cta" class="abs">
+    <div class="mark abs" id="ctamark"></div>
+    <div class="title abs">Undercroft</div>
+    <div class="tag abs">MTG Commander, in your browser.</div>
+    <div class="chips abs"><span class="chip">Free to play</span><span class="chip">No install</span><span class="chip">AI built in</span></div>
+    <div class="url abs" id="ctaurl"></div>
+    <div class="fan abs">
+      <img src="src/cards/sol-ring.jpg" data-k="-2"><img src="src/cards/doubling-season.jpg" data-k="2"><img src="src/cards/counterspell.jpg" data-k="-1"><img src="src/cards/jace-the-mind-sculptor.jpg" data-k="1"><img src="src/cards/atraxa-praetors-voice.jpg" data-k="0">
+    </div>
+    <div class="legal abs">Undercroft is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</div>
+  </div>
+</div>
+
+<script>
+const SITE = 'undercroft.skwirls.com';
+const DUR = 30;
+const PANEL = { w: 960, h: 1030 };
+
+// ── easing ────────────────────────────────────────────────────────────────
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const lerp = (a, b, p) => a + (b - a) * p;
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eIn = (x) => x * x * x;
+const eInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+// ── the keystone mark, as the app draws it ────────────────────────────────
+function keystone(el, lit) {
+  const gems = [['W', '#f5efd8', '#ffffff'], ['U', '#2f7bc4', '#a8cdf0'], ['B', '#3b3540', '#9a92a6'], ['R', '#d34a3a', '#f0a090'], ['G', '#3f9358', '#a6e0b0']];
+  const angles = [162, 126, 90, 54, 18];
+  const cx = 50, cy = 56, r = 40, gem = 7.2, h = 62;
+  const id = el.id;
+  let s = `<svg viewBox="0 0 100 ${h}" width="100%" style="display:block;overflow:visible"><defs>`;
+  gems.forEach(([k, c, hi]) => { s += `<radialGradient id="g-${id}-${k}" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="${hi}" stop-opacity=".95"/><stop offset="55%" stop-color="${c}"/><stop offset="100%" stop-color="${c}" stop-opacity=".75"/></radialGradient>`; });
+  s += `<linearGradient id="a-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3b458" stop-opacity=".9"/><stop offset="100%" stop-color="#e3b458" stop-opacity=".35"/></linearGradient></defs>`;
+  s += `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="url(#a-${id})" stroke-width="2.2" stroke-linecap="round"/>`;
+  s += `<line x1="${cx - r}" y1="${cy}" x2="${cx - r}" y2="${h - 2}" stroke="#e3b458" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/><line x1="${cx + r}" y1="${cy}" x2="${cx + r}" y2="${h - 2}" stroke="#e3b458" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>`;
+  gems.forEach(([k], i) => {
+    const a = (angles[i] * Math.PI) / 180, x = cx + r * Math.cos(a), y = cy - r * Math.sin(a), key = k === 'B';
+    s += `<g class="gem" data-i="${i}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${key ? gem + 2 : gem + 1.2}" fill="#120c07" stroke="#e3b458" stroke-opacity=".9" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="${key ? gem : gem - 0.8}" fill="url(#g-${id}-${k})"/><circle cx="${x - gem * 0.32}" cy="${y - gem * 0.36}" r="${gem * 0.22}" fill="#fff" fill-opacity=".55"/></g>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+// ── captions: what is said, and when ──────────────────────────────────────
+// A line is a string (plain) or { t, gold, size, at, strike }. `at` is seconds after the
+// caption starts; without it words follow one another.
+const CAPS = [
+  { a: 0, b: 2.8, eyebrow: 'MTG Commander simulator', size: 104, lines: ['Playtest any', 'Commander deck.', { t: 'In your browser.', gold: 1 }] },
+  { a: 2.8, b: 5.0, size: 108, lines: [{ t: 'No install.', at: 0.08, strike: 1 }, { t: 'No Steam.', at: 0.68, strike: 1 }, { t: 'No launcher.', at: 1.28, strike: 1 }] },
+  { a: 5.0, b: 6.4, size: 128, lines: ['Just open', { t: 'a tab.', gold: 1 }] },
+  { a: 6.4, b: 9.2, eyebrow: 'Any device', size: 86, lines: [{ t: 'Phone. Tablet. Laptop.', gap: 0.6 }, { t: 'Same decks everywhere.', gold: 1, size: 66, at: 1.9 }] },
+  { a: 9.2, b: 13.4, eyebrow: 'Powered by Forge', size: 104, lines: ['The full', 'rules engine.', { t: 'Zero setup.', gold: 1 }] },
+  { a: 13.4, b: 16.8, eyebrow: 'Your deck vs. theirs', size: 104, lines: ['Any deck', 'vs. any deck.', { t: 'Up to 3 AI opponents.', gold: 1, size: 66, at: 1.0 }] },
+  { a: 16.8, b: 20.0, eyebrow: 'Deck building', size: 98, lines: ['Legality + stats,', { t: 'checked instantly.', gold: 1 }] },
+  { a: 20.0, b: 22.3, eyebrow: 'Built-in AI · The Archivist', size: 104, lines: ['Stuck mid-game?', { t: 'Ask the AI.', gold: 1 }] },
+  { a: 22.3, b: 24.6, eyebrow: 'Built-in AI · The Archivist', size: 90, lines: ['Want a better deck?', { t: 'Ask for swaps.', gold: 1, size: 104 }] },
+  { a: 24.6, b: 27.0, eyebrow: 'New to Commander?', size: 110, lines: ['Lessons are', { t: 'built in.', gold: 1 }] },
+];
+
+// ── footage: which screen, when, and where the camera looks ───────────────
+// z is the displayed width of the whole phone screen in px (960 fits the panel); fx, fy the
+// point of the screen held at the centre of the panel.
+const SHOTS = [
+  { img: 'board-me-p', a: 0, b: 2.8, from: { z: 1040, fx: 0.5, fy: 0.55 }, to: { z: 1130, fx: 0.45, fy: 0.42 } },
+  { img: 'landing-p', a: 2.8, b: 6.4, from: { z: 960, fx: 0.5, fy: 0.26 }, to: { z: 1000, fx: 0.5, fy: 0.33 }, chrome: 1 },
+  { img: 'board-me-p', a: 9.2, b: 10.35, from: { z: 1280, fx: 0.36, fy: 0.37 }, to: { z: 1500, fx: 0.24, fy: 0.565 }, tap: { at: 10.12, key: 'board-me-p:jace' } },
+  { img: 'board-pw-p', a: 10.35, b: 11.5, from: { z: 1500, fx: 0.24, fy: 0.565 }, to: { z: 1260, fx: 0.36, fy: 0.68 }, tap: { at: 11.22, key: 'board-pw-p:loyalty' } },
+  { img: 'board-pw-abilities-p', a: 11.5, b: 12.5, from: { z: 1060, fx: 0.42, fy: 0.50 }, to: { z: 1140, fx: 0.42, fy: 0.50 } },
+  { img: 'prompt-mana-p', a: 12.5, b: 13.4, from: { z: 1060, fx: 0.5, fy: 0.47 }, to: { z: 1120, fx: 0.5, fy: 0.45 } },
+  { img: 'setup-p', a: 13.4, b: 15.1, from: { z: 980, fx: 0.5, fy: 0.30 }, to: { z: 1000, fx: 0.5, fy: 0.66 }, tap: { at: 14.86, key: 'setup-p:seat' } },
+  { img: 'setup-opponent-p', a: 15.1, b: 16.8, from: { z: 990, fx: 0.5, fy: 0.34 }, to: { z: 1010, fx: 0.5, fy: 0.52 } },
+  { img: 'deck-p', a: 16.8, b: 17.8, from: { z: 1000, fx: 0.5, fy: 0.28 }, to: { z: 1070, fx: 0.5, fy: 0.31 }, tap: { at: 17.56, key: 'deck-p:check' } },
+  { img: 'deck-check-p', a: 17.8, b: 18.9, from: { z: 1050, fx: 0.5, fy: 0.37 }, to: { z: 1090, fx: 0.5, fy: 0.39 } },
+  { img: 'deck-p', a: 18.9, b: 20.0, from: { z: 1010, fx: 0.5, fy: 0.50 }, to: { z: 1010, fx: 0.5, fy: 0.74 } },
+  { img: 'board-archivist-p', a: 20.0, b: 22.3, from: { z: 1000, fx: 0.5, fy: 0.46 }, to: { z: 1040, fx: 0.5, fy: 0.57 } },
+  { img: 'deck-swaps-p', a: 22.3, b: 24.6, from: { z: 1180, fx: 0.64, fy: 0.60 }, to: { z: 1240, fx: 0.64, fy: 0.78 } },
+  { img: 'learn-p', a: 24.6, b: 25.9, from: { z: 985, fx: 0.5, fy: 0.30 }, to: { z: 1000, fx: 0.5, fy: 0.56 } },
+  { img: 'learn-quiz-p', a: 25.9, b: 27.0, from: { z: 1010, fx: 0.5, fy: 0.33 }, to: { z: 1050, fx: 0.5, fy: 0.35 } },
+];
+const FADE = 0.22;
+const PUSH = 0.42;
+const PANEL_ON = [[0, 6.4], [9.2, 27.0]];
+const DEVICES = { a: 6.4, b: 9.2 };
+const CTA = { a: 27.0, b: 30.0 };
+const PHONE_ASPECT = 844 / 390;
+
+// ── build ─────────────────────────────────────────────────────────────────
+const $ = (id) => document.getElementById(id);
+keystone($('lockmark'));
+$('lockmark').style.cssText = 'display:block;width:78px';
+keystone($('ctamark'));
+$('ctaurl').textContent = SITE;
+
+const dots = ['--w', '--u', '--b', '--r', '--g'];
+CAPS.forEach((c, ci) => {
+  const el = document.createElement('div');
+  el.className = 'cap abs';
+  if (c.eyebrow) {
+    const e = document.createElement('div');
+    e.className = 'eyebrow';
+    e.innerHTML = `<i style="color:var(${dots[ci % 5]});background:var(${dots[ci % 5]})"></i>${c.eyebrow}<i style="color:var(${dots[(ci + 2) % 5]});background:var(${dots[(ci + 2) % 5]})"></i>`;
+    el.appendChild(e);
+    c.eyebrowEl = e;
+  }
+  let clock = ci === 0 ? -0.3 : 0.06;
+  c.words = [];
+  c.strikes = [];
+  c.lines.forEach((line) => {
+    const L = typeof line === 'string' ? { t: line } : line;
+    const d = document.createElement('div');
+    d.className = 'line' + (L.gold ? ' gold' : '');
+    d.style.fontSize = (L.size ?? c.size) + 'px';
+    if (L.at != null) clock = L.at;
+    const gap = L.gap ?? 0.085;
+    L.t.split(' ').forEach((w) => {
+      const s = document.createElement('span');
+      s.className = 'word';
+      s.textContent = w;
+      d.appendChild(s);
+      c.words.push({ el: s, at: clock, tilt: ((c.words.length * 37) % 9) - 4 });
+      clock += gap;
+    });
+    if (L.strike) {
+      const k = document.createElement('div');
+      k.className = 'strike';
+      d.appendChild(k);
+      c.strikes.push({ el: k, line: d, at: (L.at ?? 0) + 0.34 });
+    }
+    clock += 0.05;
+    el.appendChild(d);
+  });
+  c.el = el;
+  $('caps').appendChild(el);
+});
+
+SHOTS.forEach((s, i) => {
+  const im = document.createElement('img');
+  im.src = `src/${s.img}.png`;
+  im.style.zIndex = i + 1;
+  $('shots').appendChild(im);
+  s.el = im;
+});
+
+const EMBERS = Array.from({ length: 26 }, (_, i) => {
+  const el = document.createElement('div');
+  el.className = 'ember abs';
+  $('embers').appendChild(el);
+  const rnd = (k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  return { el, x: rnd(1) * 1080, y0: rnd(2) * 1920, speed: 26 + rnd(3) * 46, sway: 14 + rnd(4) * 30, phase: rnd(5) * 6.28, size: 0.5 + rnd(6) * 1.1, alpha: 0.18 + rnd(7) * 0.4 };
+});
+
+function place(shot, t) {
+  const p = eInOut(prog(t, shot.a, shot.b - shot.a + FADE));
+  const z = lerp(shot.from.z, shot.to.z, p), fx = lerp(shot.from.fx, shot.to.fx, p), fy = lerp(shot.from.fy, shot.to.fy, p);
+  const w = z, h = z * PHONE_ASPECT;
+  const left = clamp(PANEL.w / 2 - fx * w, PANEL.w - w, 0);
+  const top = clamp(PANEL.h / 2 - fy * h, PANEL.h - h, 0);
+  return { w, h, left, top };
+}
+
+// ── one frame ─────────────────────────────────────────────────────────────
+window.setTime = function (t) {
+  // background
+  $('glow').style.opacity = 0.75 + 0.25 * Math.sin(t * 1.3);
+  $('glow').style.transform = `translate(${Math.sin(t * 0.5) * 40}px, ${Math.cos(t * 0.4) * 30}px) scale(${1 + 0.06 * Math.sin(t * 0.9)})`;
+  for (const e of EMBERS) {
+    const y = ((e.y0 - t * e.speed) % 1920 + 1920) % 1920;
+    e.el.style.transform = `translate(${e.x + Math.sin(t * 0.8 + e.phase) * e.sway}px, ${y}px) scale(${e.size})`;
+    e.el.style.opacity = e.alpha * (0.6 + 0.4 * Math.sin(t * 2 + e.phase)) * clamp(Math.min(y, 1920 - y) / 200);
+  }
+
+  // lockup: in at the start, gone for the end card (which has the big mark)
+  const lk = 1 - prog(t, CTA.a - 0.2, 0.2);
+  $('lockup').style.opacity = lk;
+
+
+  // captions
+  for (const c of CAPS) {
+    const on = t >= c.a - 0.001 && t < c.b;
+    c.el.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) continue;
+    const local = t - c.a;
+    const out = eIn(prog(t, c.b - 0.18, 0.18));
+    c.el.style.opacity = 1 - out;
+    c.el.style.transform = `translateY(${-34 * out}px) scale(${1 - 0.04 * out})`;
+    if (c.eyebrowEl) {
+      const p = eOut(prog(local, c.a === 0 ? -0.3 : 0, 0.3));
+      c.eyebrowEl.style.opacity = p;
+      c.eyebrowEl.style.transform = `translateY(${(1 - p) * 16}px)`;
+      c.eyebrowEl.style.letterSpacing = `${0.26 + (1 - p) * 0.16}em`;
+    }
+    for (const w of c.words) {
+      const p = prog(local, w.at, 0.34);
+      w.el.style.opacity = clamp(p * 3.2);
+      w.el.style.transform = `translateY(${(1 - eOut(p)) * 46}px) scale(${0.5 + 0.5 * eBack(p)}) rotate(${(1 - eOut(p)) * w.tilt}deg)`;
+    }
+    for (const s of c.strikes) {
+      const p = eOut(prog(local, s.at, 0.2));
+      s.el.style.transform = `rotate(-2.5deg) scaleX(${p})`;
+      s.el.style.opacity = p > 0 ? 1 : 0;
+      s.line.style.opacity = 1 - 0.42 * prog(local, s.at + 0.1, 0.25);
+    }
+  }
+
+  // footage panel
+  let pv = 0, enter = 1;
+  for (const [a, b] of PANEL_ON) {
+    if (t >= a - 0.001 && t < b) {
+      enter = eOut(prog(t, a === 0 ? -0.45 : a, a === 0 ? 0.9 : 0.4));
+      pv = enter * (1 - eIn(prog(t, b - 0.2, 0.2)));
+    }
+  }
+  // a small push on every caption change, so the cut reads as a beat
+  let bump = 1;
+  for (const c of CAPS) if (t >= c.a && t < c.a + 0.36 && c.a > 0.5) bump = 1 - 0.028 * (1 - eOut(prog(t, c.a, 0.36)));
+  const panel = $('panel');
+  panel.style.opacity = pv;
+  panel.style.transform = `translateY(${(1 - enter) * 150}px) scale(${(0.94 + 0.06 * enter) * bump})`;
+
+  let top = null;
+  for (const s of SHOTS) {
+    const on = t >= s.a - 0.001 && t < s.b + PUSH;
+    s.el.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) continue;
+    const g = place(s, t);
+    s.el.style.width = g.w + 'px';
+    s.el.style.height = g.h + 'px';
+    const cut = s.a > 0.5 && CAPS.some((c) => Math.abs(c.a - s.a) < 0.01) && !PANEL_ON.some(([a]) => a === s.a);
+    s.el.style.boxShadow = cut ? '0 -30px 60px rgba(0,0,0,.6)' : 'none';
+    const rise = cut ? (1 - eOut(prog(t, s.a, 0.42))) * (PANEL.h + 20) : 0;
+    s.el.style.transform = `translate(${g.left}px, ${g.top + (s.chrome ? 104 : 0) + rise}px)`;
+    s.el.style.opacity = cut || s.a === 0 || PANEL_ON.some(([a]) => a === s.a) ? 1 : eInOut(prog(t, s.a, FADE));
+    if (t < s.b) top = { s, g };
+  }
+
+  // the address bar over the landing page, with the address typed in
+  const cs = SHOTS.find((s) => s.chrome);
+  const cp = eOut(prog(t, cs.a + 0.05, 0.3)) * (t < cs.b ? 1 : 0);
+  $('chrome').style.opacity = cp;
+  $('chrome').style.transform = `translateY(${(1 - cp) * -104}px)`;
+  const typed = Math.round(clamp((t - cs.a - 0.35) / 1.25) * SITE.length);
+  $('urltext').textContent = SITE.slice(0, typed);
+  $('caret').style.opacity = typed < SITE.length ? 1 : (Math.floor(t * 2.5) % 2 ? 0 : 1);
+
+  // a tap, where a finger would land
+  let ring = 0, dot = 0, tx = 0, ty = 0, rs = 1;
+  if (top && top.s.tap) {
+    const { at, key } = top.s.tap;
+    const { x, y } = META[key] ?? { x: 0.5, y: 0.5 };
+    tx = top.g.left + x * top.g.w; ty = top.g.top + y * top.g.h;
+    dot = eOut(prog(t, at - 0.3, 0.18)) * (1 - prog(t, at, 0.2));
+    const rp = prog(t, at - 0.04, 0.4);
+    ring = rp > 0 && rp < 1 ? 1 - rp : 0;
+    rs = 0.35 + 1.0 * eOut(rp);
+  }
+  $('tapdot').style.opacity = dot;
+  $('tapdot').style.transform = `translate(${tx}px, ${ty}px) scale(${1.25 - 0.3 * dot})`;
+  $('tap').style.opacity = ring;
+  $('tap').style.transform = `translate(${tx}px, ${ty}px) scale(${rs})`;
+
+  // any device
+  const dv = t >= DEVICES.a && t < DEVICES.b;
+  const dout = 1 - eIn(prog(t, DEVICES.b - 0.2, 0.2));
+  [['phone', 0.1, 220, 3], ['tablet', 0.7, -200, -3], ['laptop', 1.3, 0, 0]].forEach(([id, at, dx, rot]) => {
+    const el = $(id);
+    el.style.visibility = dv ? 'visible' : 'hidden';
+    if (!dv) return;
+    const p = prog(t - DEVICES.a, at, 0.5);
+    const float = Math.sin(t * 1.6 + at * 4) * 7;
+    el.style.opacity = clamp(p * 3) * dout;
+    el.style.transform = `translate(${(1 - eOut(p)) * dx}px, ${(1 - eOut(p)) * 190 + float}px) scale(${0.72 + 0.28 * eBack(p)}) rotate(${(1 - eOut(p)) * rot * 3 + rot * 0.6}deg)`;
+    el.style.zIndex = id === 'laptop' ? 1 : id === 'tablet' ? 2 : 3;
+  });
+
+  // end card
+  const cv = t >= CTA.a - 0.001;
+  const cta = $('cta');
+  cta.style.visibility = cv ? 'visible' : 'hidden';
+  if (cv) {
+    const l = t - CTA.a;
+    const mark = eOut(prog(l, 0.0, 0.32));
+    const q = (sel) => cta.querySelector(sel);
+    q('.mark').style.opacity = mark;
+    q('.mark').style.transform = `translateY(${(1 - mark) * 60}px) scale(${0.8 + 0.2 * eBack(prog(l, 0, 0.4))})`;
+    cta.querySelectorAll('.gem').forEach((g) => {
+      const i = +g.dataset.i;
+      const p = prog(l, 0.06 + i * 0.07, 0.26);
+      const pulse = 1 + 0.16 * Math.max(0, Math.sin((l - 0.9 - i * 0.12) * 3.2)) * (l > 0.9 ? 1 : 0);
+      g.style.opacity = 0.25 + 0.75 * p;
+      g.style.transform = `scale(${(0.4 + 0.6 * eBack(p)) * pulse})`;
+    });
+    const tp = prog(l, 0.1, 0.42);
+    q('.title').style.opacity = clamp(tp * 2.5);
+    q('.title').style.transform = `translateY(${(1 - eOut(tp)) * 50}px) scale(${0.86 + 0.14 * eBack(tp)})`;
+    const gp = eOut(prog(l, 0.4, 0.36));
+    q('.tag').style.opacity = gp;
+    q('.tag').style.transform = `translateY(${(1 - gp) * 24}px)`;
+    cta.querySelectorAll('.chip').forEach((c, i) => {
+      const p = prog(l, 0.62 + i * 0.1, 0.32);
+      c.style.opacity = clamp(p * 3);
+      c.style.transform = `translateY(${(1 - eOut(p)) * 26}px) scale(${0.7 + 0.3 * eBack(p)})`;
+    });
+    const up = prog(l, 0.98, 0.4);
+    const breathe = 1 + 0.018 * Math.sin((l - 1.5) * 4.2) * (l > 1.5 ? 1 : 0);
+    q('.url').style.opacity = clamp(up * 3);
+    q('.url').style.transform = `scale(${(0.7 + 0.3 * eBack(up)) * breathe})`;
+    q('.legal').style.opacity = eOut(prog(l, 1.3, 0.5));
+    cta.querySelectorAll('.fan img').forEach((im) => {
+      const k = +im.dataset.k;
+      const p = prog(l, 0.42 + Math.abs(k) * 0.08, 0.55);
+      const sway = Math.sin(l * 1.5 + k) * 0.8;
+      im.style.opacity = clamp(p * 2.5);
+      im.style.transform = `translateY(${(1 - eOut(p)) * 420}px) rotate(${k * 13 * eOut(p) + sway}deg) translateY(${Math.abs(k) * 6}px) scale(${0.8 + 0.2 * eBack(p)})`;
+    });
+  }
+};
+
+let META = {};
+window.ready = Promise.all([
+  fetch('src/meta.json').then((r) => r.json()).then((m) => { META = m; }),
+  document.fonts.ready,
+  document.fonts.load('800 100px Spectral'), document.fonts.load('600 30px Geist'), document.fonts.load('700 50px Geist'),
+  ...[...document.images].map((im) => im.decode().catch(() => {})),
+]).then(() => { window.setTime(0); return true; });
+</script>
+</body>
+</html>

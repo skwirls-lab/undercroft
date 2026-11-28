@@ -47,3 +47,11 @@ next-env.d.ts
 # Generated locally: the emulator log and the screenshot sweep output
 firestore-debug.log
 screenshots/
+
+# real card images for dev mock mode (npm run dev:art); Wizards' art, never committed
+/public/dev-art/
+
+# ad footage, fonts and renders (see marketing/reel/README.md)
+/marketing/reel/src/
+/marketing/reel/fonts/
+/marketing/reel/out/

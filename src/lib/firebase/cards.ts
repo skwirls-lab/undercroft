@@ -234,7 +234,10 @@ export async function resolveCardNames(names: string[]): Promise<Map<string, Scr
   const uniqueNames = [...new Set(names)];
   const db = getFirebaseDb();
   if (!db) {
-    uniqueNames.forEach((name) => results.set(name, null));
+    // Development mock mode has no database; a fetched art pack stands in for it on the board.
+    const { isDevMock } = await import('@/lib/devMock');
+    const art = isDevMock() ? await (await import('@/dev/artPack')).loadDevArtPack() : null;
+    uniqueNames.forEach((name) => results.set(name, art?.get(name) ?? null));
     return results;
   }
   const cardsRef = collection(db, 'cards');

@@ -82,7 +82,13 @@ const handCard = (name: string, cost: string, typeLine: string, oracle = ''): Fo
 
 const manaPool = { white: 0, blue: 0, black: 0, red: 0, green: 0, colorless: 0 };
 
-export function buildMockGame(): ForgeGameState {
+/**
+ * `showcase` is the board for pictures people will look at (release notes, an ad): no tokens,
+ * which have no art in the app, and a fuller table, so every row is busy and every card has a
+ * scan once `npm run dev:art` has been run. The default board is the layout stress test and
+ * is what the tests read; it does not change.
+ */
+export function buildMockGame(opts: { showcase?: boolean } = {}): ForgeGameState {
   nextId = 1000;
 
   // ── Human ──────────────────────────────────────────────────────────────────
@@ -260,6 +266,23 @@ export function buildMockGame(): ForgeGameState {
     exile: [],
     librarySize: 66,
   };
+
+  if (opts.showcase) {
+    for (const p of [human, krenko, dragon, control]) p.battlefield = p.battlefield.filter((c) => !c.isToken);
+    const firstNonCreature = human.battlefield.findIndex((c) => !(c.typeLine ?? '').includes('Creature'));
+    human.battlefield.splice(firstNonCreature < 0 ? human.battlefield.length : firstNonCreature, 0,
+      creature('Eternal Witness', '{1}{G}{G}', 2, 1, { types: 'Human Shaman', oracleText: 'When Eternal Witness enters, you may return target card from your graveyard to your hand.' }),
+      creature('Birds of Paradise', '{G}', 0, 1, { types: 'Bird', keywords: ['Flying'], oracleText: 'Flying\n{T}: Add one mana of any color.' }),
+      creature('Baleful Strix', '{U}{B}', 1, 1, { types: 'Bird', keywords: ['Flying', 'Deathtouch'], oracleText: 'Flying, deathtouch\nWhen Baleful Strix enters, draw a card.' }),
+      creature('Coiling Oracle', '{G}{U}', 1, 1, { types: 'Snake Elf Druid', sick: true, oracleText: 'When Coiling Oracle enters, reveal the top card of your library. If it is a land card, put it onto the battlefield. Otherwise, put that card into your hand.' }),
+      creature('Sun Titan', '{4}{W}{W}', 6, 6, { types: 'Giant', keywords: ['Vigilance'], oracleText: 'Vigilance\nWhenever Sun Titan enters or attacks, you may return target permanent card with mana value 3 or less from your graveyard to the battlefield.' }),
+    );
+    human.battlefield.push(
+      other('Teferi, Hero of Dominaria', '{3}{W}{U}', 'Legendary Planeswalker — Teferi', { loyalty: 4, counters: { LOYALTY: 4 }, oracleText: '[+1]: Draw a card. At the beginning of the next end step, untap up to two lands.\n[-3]: Put target nonland permanent into its owner\'s library third from the top.\n[-8]: You get an emblem with "Whenever you draw a card, exile target permanent an opponent controls."' }),
+      other('Vraska, Golgari Queen', '{2}{B}{G}', 'Legendary Planeswalker — Vraska', { loyalty: 6, counters: { LOYALTY: 6 }, oracleText: '[+2]: You may sacrifice another permanent. If you do, you gain 1 life and draw a card.\n[-3]: Destroy target nonland permanent with mana value 3 or less.\n[-9]: You get an emblem with "Whenever a creature you control deals combat damage to a player, that player loses the game."' }),
+      other('Nissa, Who Shakes the World', '{3}{G}{G}', 'Legendary Planeswalker — Nissa', { loyalty: 3, counters: { LOYALTY: 3 }, oracleText: 'Whenever you tap a Forest for mana, add an additional {G}.\n[+1]: Untap target land you control. You may put three +1/+1 counters on it. It becomes a 0/0 Elemental creature with vigilance and haste that\'s still a land.\n[-8]: You get an emblem with "Lands you control have indestructible." Search your library for any number of Forest cards, put them onto the battlefield tapped, then shuffle.' }),
+    );
+  }
 
   return {
     gameId: 1,

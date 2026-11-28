@@ -9,6 +9,7 @@
     "lint": "eslint",
     "build:forge": "npx tsx scripts/build-forge-data.ts",
     "check:protocol": "node scripts/check-protocol.mjs",
+    "dev:art": "tsx scripts/fetch-dev-art.ts",
     "test:parser": "tsx scripts/test-decklist-parser.ts",
     "test:sync": "node scripts/test-sync-cards.mjs",
     "screenshot": "node scripts/screenshot.mjs",
