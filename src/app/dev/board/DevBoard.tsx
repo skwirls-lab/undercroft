@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useForgeGameStore } from '@/store/forgeGameStore';
+import { useForgeGameStore, enrichAndUpdateImages } from '@/store/forgeGameStore';
 import { useGameStore } from '@/store/gameStore';
 import { adaptForgeState } from '@/lib/forgeStateAdapter';
 import { buildMockGame } from '@/dev/mockGame';
@@ -17,6 +17,7 @@ import type { ServerError } from '@/lib/serverErrors';
  *
  * Query params:
  *   ?open=me | ai-2 | ai-3 | ai-4   open the expanded board for that player on load
+ *   ?showcase=1   a fuller board with no tokens, so every card has art (with `npm run dev:art`)
  *   ?servererror=full | auth | unavailable | start | crash   the screen for a server refusal or a dead game
  *   ?inspect=me | ai-2 | ai-3 | ai-4   open the seat inspector for that player on load
  *   ?choice=tutor | discard | confirm | modes | scry | targets | attackers | ability | color | combo | mana
@@ -96,7 +97,8 @@ export function DevBoard() {
   const ready = useForgeGameStore((s) => s.connectionStatus === 'connected' && s.gameState !== null);
 
   useEffect(() => {
-    const forgeState = buildMockGame();
+    // ?showcase=1 is the board for pictures: no tokens and a fuller table (see buildMockGame).
+    const forgeState = buildMockGame({ showcase: new URLSearchParams(window.location.search).get('showcase') === '1' });
     // ?emptystack=1 clears the stack, so a pass in the main phase triggers the "end your main phase?" guard.
     if (new URLSearchParams(window.location.search).get('emptystack') === '1') forgeState.stack = [];
     const adapted = adaptForgeState(forgeState);
@@ -147,6 +149,8 @@ export function DevBoard() {
 
     useGameStore.getState().enterForgeMode();
     useGameStore.getState().setForgeState(adapted);
+    // Real card art when the dev art pack has been fetched (npm run dev:art); a no-op without it.
+    void enrichAndUpdateImages(adapted);
     useGameStore.getState().setForgeLegalActions(legal, 'dev-req', () => {});
 
     // Hand options for the discard preset need real names, which the panel resolves from the

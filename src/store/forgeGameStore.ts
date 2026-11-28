@@ -54,7 +54,8 @@ function toImageUris(card: ScryfallCardRecord | null | undefined): CardData['ima
   };
 }
 
-async function enrichAndUpdateImages(adapted: GameState) {
+/** Exported for the dev board, which seeds a state by hand and still wants its cards to have art. */
+export async function enrichAndUpdateImages(adapted: GameState) {
   const namesToFetch: string[] = [];
   for (const [, instance] of adapted.cardInstances) {
     const name = instance.cardData.name;

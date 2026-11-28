@@ -28,7 +28,12 @@ export async function loadCardRecords(names: string[]): Promise<Map<string, Scry
   if (missing.length > 0) {
     if (isDevMock()) {
       const { lookupMockCards } = await import('@/dev/mockCards');
-      for (const [name, rec] of lookupMockCards(missing)) recordCache.set(name, rec);
+      // Real scans over the mock records' placeholder art, when `npm run dev:art` has been run.
+      const art = await (await import('@/dev/artPack')).loadDevArtPack();
+      for (const [name, rec] of lookupMockCards(missing)) {
+        const real = art.get(name);
+        recordCache.set(name, rec && real ? { ...rec, image_uris: real.image_uris ?? rec.image_uris, card_faces: real.card_faces ?? rec.card_faces } : rec);
+      }
     } else {
       const { resolveCardNames } = await import('@/lib/firebase/cards');
       const resolved = await resolveCardNames(missing);
